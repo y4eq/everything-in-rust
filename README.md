@@ -1,47 +1,50 @@
-# Everything in Rust (EIR): skill para agentes de IA
+# 🦀 Everything in Rust
 
-Protocolo para portar e reescrever aplicações (Electron, JS/TS, Python, C++) em Rust nativo com paridade funcional e visual verificada.
+**An agent skill that ports games and apps to Rust, and makes the agent prove it behaves like the original.**
 
-## Instalação
+[Português](README.pt-BR.md) · [Changelog](CHANGELOG.md) · [MIT](LICENSE)
 
-Extraia a pasta `everything-in-rust/` no diretório de skills do agente:
+"Rewrite this in Rust" usually ends with something that compiles, looks close and quietly does half the job. EIR gives the agent a protocol with checks it has to pass.
 
-- **Global:** `~/.agents/skills/` ou `~/.claude/skills/`
-- **Por projeto:** `.agents/skills/` ou `.claude/skills/`
+| Without a protocol | With EIR |
+|---|---|
+| Rewrites from memory | Records the running original first |
+| Changes the test until it is green | Fixtures are hash-locked |
+| `todo!()` and placeholder data | The gate rejects stubs |
+| "Looks done" | Named parity tests and screenshot comparison |
 
-Requisitos dos scripts: Python 3.11+ (`visual_diff.py` também precisa de Pillow).
-
-## Estrutura
-
-- `SKILL.md`: fluxo mestre, travas e comandos.
-- `references/parity-oracle.md`: gravação do comportamento original.
-- `references/electron-to-tauri.md`: asar, IPC, frontend intacto, janelas.
-- `references/cpp-python-to-rust.md`: memória, concorrência e semântica.
-- `references/windows-native.md`: DWM, hotkeys, tray e processos.
-- `references/ui-parity-check.md`: assets, capturas e comparação.
-- `references/stack-map.md`: escolha de crates.
-- `references/rust-anti-patterns.md`: erros clássicos de IA.
-- `templates/PORT_PLAN.md`: plano incremental que o gate confere.
-- `scripts/leaf_order.py`: ordem Leaf -> Root a partir dos imports.
-- `scripts/visual_diff.py`: diferença entre capturas.
-- `scripts/verify_gate.py`: portão final.
-
-## Portão final
-
+## Install
 ```bash
-python3 scripts/verify_gate.py --lock-oracle --root <projeto>   # após gravar fixtures
-python3 scripts/verify_gate.py --root <projeto>                 # validação final
+npx skills add y4eq/everything-in-rust
 ```
+Or copy the folder into `~/.claude/skills/` or `~/.agents/skills/`.
 
-Saída 0 = passou, 1 = falhou, 2 = só a checagem estática rodou (`--skip-cargo`).
+Then ask your agent:
 
-## Validação da versão 2.1
+> Port this game to Rust with everything-in-rust. The original is in `original/`.
 
-Copie `templates/eir.toml` para a raiz do projeto portado e declare testes e capturas reais. Consulte `references/validation.md`. O gate exige testes de paridade nomeados e, se houver UI, compara os PNGs declarados. A revisão humana das asserções e da origem das fixtures continua necessária.
+## What it can take on
 
-Execute `python scripts/verify_gate.py --root <projeto>` a partir da pasta da skill. Para projetos com UI, instale Pillow no ambiente Python usado pelo gate. `--skip-cargo` produz apenas validação parcial.
+| Source | Guide |
+|---|---|
+| Canvas, pygame, SDL and Godot games | [games](references/games.md) |
+| Electron apps | [Electron to Tauri](references/electron-to-tauri.md) |
+| Python and C++ | [semantics traps](references/cpp-python-to-rust.md) |
+| Only an `.exe`, no source | [binary to Rust](references/binary-to-rust.md), with [REA](https://github.com/morluto/rea) |
+| Task managers and monitors | [system tools](references/system-tools.md) |
 
-## Testes da própria skill
+## How it works
+`preflight → inventory → leaf-to-root order → walking skeleton → record the original → port one unit at a time → UI and feel → final gate`
 
-Na pasta da skill execute `python -m unittest discover -s tests -v`. Os testes de integração exigem Rust, Cargo, Clippy e um linker funcional. O teste de imagens requer Pillow. Para testar um alvo cruzado, defina `EIR_TEST_TARGET` e configure o linker e o executor do alvo no Cargo.
+The rules live in [SKILL.md](SKILL.md); details load only when needed.
 
+## Requirements
+Rust with Clippy, Python 3.11+, and Pillow for screenshot comparison. Binary analysis also needs REA and, for native code, Ghidra, Hopper or IDA.
+
+## Honest limits
+Passing the gate proves parity for the behavior you recorded, not for everything the program can do. Review the tests. Only port software you are allowed to, and never publish someone else's assets or decompiled code.
+
+## Contributing
+Ported something with it? Open an issue with what you ported and where the agent got stuck. Those reports are what improve the skill.
+
+Tests: `python -m unittest discover -s tests -v`
