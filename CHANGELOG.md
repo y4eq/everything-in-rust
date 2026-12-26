@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0
+
+- Add `references/binary-to-rust.md` guide for porting closed-source compiled binaries to Rust.
+- Clarify Hard Stop #7 to permit explicit user-requested visual enhancements when documented in the delivery report.
+- Update Phase 1 (`1. Order`) with closed-source binary call-graph ordering and Windows Python command fallback.
+
 ## 2.2.0
 
 - Add support for closed-source and compiled binary targets (`.exe`, ELF, Mach-O) by routing through `reverse-engineer-anything` (REA).
