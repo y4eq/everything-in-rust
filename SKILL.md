@@ -4,7 +4,7 @@ description: Rewrite, port, or rebuild existing software (Electron, JS/TS, Pytho
 license: MIT
 metadata:
   author: y4eq
-  version: "2.2.0"
+  version: "2.3.0"
 ---
 
 # Everything in Rust (EIR): parity-driven porting
@@ -21,7 +21,7 @@ Breaking any of these invalidates the port, whatever the tests say.
 4. **No stubs:** no `todo!()`, `unimplemented!()`, TODO/FIXME, fake data or empty handler.
 5. **No `.unwrap()` in production code.** Propagate with `?`. A real invariant may use `.expect()` only with `#[allow(clippy::expect_used)]` and an `// INVARIANT:` comment.
 6. **Dependencies only through `cargo add`.** Never type a version number from memory.
-7. **The UI is copied, not redesigned.** Same assets, same layout, same texts. "Cleaner" or "more modern" is a regression.
+7. **The UI is copied, not redesigned.** Same assets, same layout, same texts. "Cleaner" or "more modern" is a regression — unless the user explicitly requests a visual change (e.g., acrylic/mica backdrop, theme tweak), which must be recorded as an intentional difference in the delivery report.
 8. **Never claim what you did not run.** If you cannot run the original or see the UI here (no Windows, no display), say which checks are pending and hand the user the exact commands.
 
 ## Read before acting
@@ -36,7 +36,7 @@ Breaking any of these invalidates the port, whatever the tests say.
 | Windows effects, tray, hotkeys, processes | `references/windows-native.md` |
 | Choosing crates | `references/stack-map.md` |
 | Before writing Rust, and when the compiler fights back | `references/rust-anti-patterns.md` |
-| Compiled binary / closed-source target (no source code) | `reverse-engineer-anything` (REA) skill |
+| Compiled binary / closed-source target (no source code) | `references/binary-to-rust.md` + `reverse-engineer-anything` (REA) skill |
 
 ## Closed-source & binary targets (no source code)
 
@@ -58,10 +58,11 @@ Each phase has an exit condition. Do not start the next one until it holds.
 
 ### 1. Order
 ```bash
-python3 <skill>/scripts/leaf_order.py <source-dir>
+python3 <skill>/scripts/leaf_order.py <source-dir>   # use `python` or `py` on Windows
 ```
 - Queue units in the printed order. A group printed as `CYCLE` is ported as one unit.
 - The script reads static imports only. Add by hand: IPC channels, dynamic imports, FFI, config-driven loading.
+- **Closed-source binaries:** skip `leaf_order.py`; build the leaf -> root queue from the REA/Ghidra call graph, imported libraries, and subsystem boundaries.
 - Exit: the porting queue is filled and the target crate layout is chosen.
 
 ### 2. Oracle
