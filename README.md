@@ -45,8 +45,3 @@ Execute `python scripts/verify_gate.py --root <projeto>` a partir da pasta da sk
 
 Na pasta da skill execute `python -m unittest discover -s tests -v`. Os testes de integração exigem Rust, Cargo, Clippy e um linker funcional. O teste de imagens requer Pillow. Para testar um alvo cruzado, defina `EIR_TEST_TARGET` e configure o linker e o executor do alvo no Cargo.
 
-## Créditos
-
-- **y4eq** — criação e manutenção do projeto.
-- **Claude (Sonnet 5.6)** — reformulação da versão 2.0.
-- **ChatGPT (Codex)** — refinamento e validação automatizada da versão 2.1.
