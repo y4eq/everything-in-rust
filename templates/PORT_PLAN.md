@@ -1,25 +1,49 @@
-# PORT_PLAN.md — Everything in Rust (EIR)
+# PORT_PLAN.md: Everything in Rust
 
-## 1. Source Overview
-- **Target App:** <Name & Original Stack>
-- **Target Rust Architecture:** <Tauri v2 / CLI / Native GUI / Library>
-- **Oracle Strategy:** <rust-anything / tests/fixtures/>
+## 1. Source
+- App:
+- Original stack and version:
+- Where the original lives (read-only, e.g. `original/`):
+- How to run the original:
+- Target OS:
+- Target: <Tauri v2 / CLI / native GUI / library>
 
-## 2. Dependency Crates (Install via `cargo add`)
-- [ ] `<crate_1>`
-- [ ] `<crate_2>`
+## 2. Feature inventory
+| Feature (screen, IPC channel, command, file, network call) | Verified by |
+|---|---|
+|  |  |
 
-## 3. Porting Queue (Strict Leaf -> Root Order)
-### Leaf Modules (Zero internal dependencies)
-- [ ] `src/<leaf_module>.rs` — Parity verified: [ ]
+## 3. Oracle
+- Recorder command:
+- Fixtures: `tests/fixtures/` (locked with `verify_gate.py --lock-oracle`)
+- Nondeterministic values and how they are injected:
+- Float tolerance: none
+- Intentional differences approved by the user: none
 
-### Integration & Core Logic
-- [ ] `src/<core_module>.rs` — Parity verified: [ ]
+## 4. Porting queue (Leaf -> Root, from `leaf_order.py`)
+<!-- gate:must-be-checked -->
+### Leaf units (no internal imports)
+- [ ] `<original>` -> `<rust>`: fixtures `<file>`, 0/0 pass
 
-### Entrypoint & UI / IPC
-- [ ] `src/main.rs` (or `src-tauri/src/lib.rs`) — Visual & behavioral parity verified: [ ]
+### Core and integration
+- [ ] `<original>` -> `<rust>`: fixtures `<file>`, 0/0 pass
 
-## 4. Final Gate Checklist
-- [ ] `cargo clippy --all-targets -- -D warnings` passes with 0 warnings
-- [ ] `cargo test` passes 100%
-- [ ] Zero `TODO`, `todo!()`, or `unimplemented!()` left in codebase
+### Entrypoint, IPC, UI
+- [ ] `<original>` -> `<rust>`: fixtures or manual steps
+<!-- /gate -->
+
+## 5. UI and desktop parity
+For projects without UI, remove this entire gate block and set ui.enabled = false in eir.toml.
+<!-- gate:must-be-checked -->
+- [ ] Assets reused: fonts, icons, CSS, images, shaders, sounds
+- [ ] Each screen and state compared at the same size (list them)
+- [ ] Window: size, minimum size, frameless/transparency, drag, maximize, remembered position
+- [ ] Tray, menus, global shortcuts, single instance
+- [ ] Existing user data opens in the port
+<!-- /gate -->
+
+## 6. Not verified
+- <check, why it could not run here, command for the user>
+
+## 7. Final gate
+`python3 <skill>/scripts/verify_gate.py --root .` prints `[PASS]`.

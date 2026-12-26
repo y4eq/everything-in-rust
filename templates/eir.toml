@@ -1,0 +1,13 @@
+# Copy to the project root and replace examples with real evidence.
+[[units]]
+cargo_root = "."
+test = "tests::slug_matches_original" # exact Rust test name
+fixture = "tests/fixtures/slug.json"
+
+[ui]
+enabled = true
+original = "parity/ui/original"
+port = "parity/ui/port"
+states = ["home.png"]
+# For projects without UI use only [ui] and enabled = false.
+
