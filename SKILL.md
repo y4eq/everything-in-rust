@@ -1,110 +1,101 @@
 ---
 name: everything-in-rust
-description: Rewrite, port, or rebuild existing software (Electron, JS/TS, Python, C++, or compiled closed-source binaries like .exe) as native Rust with 100% behavioral and visual parity. Use whenever the user asks to port, rewrite, migrate, convert or "make it in Rust", including partial ports of one module, moving an Electron app to Tauri, porting a native binary without source code, or making an app lighter or faster by replacing its runtime with Rust, even if the word "parity" never appears.
+description: Rewrite, port or remake existing games and programs as native Rust with verified behavioral, visual and feel parity (Electron, web/canvas games, JS/TS, Python/pygame, C/C++/SDL, Godot, compiled binaries). Use whenever the user asks to port, rewrite, remake, recreate, migrate, convert or "make it in Rust", including one module, Electron to Tauri, a game remake, or making an app lighter or faster by replacing its runtime, even if the word "parity" never appears.
 license: MIT
 metadata:
   author: y4eq
-  version: "2.3.0"
+  version: "3.1.0"
 ---
 
 # Everything in Rust (EIR): parity-driven porting
 
-The original program is the specification. Read it and run it; never rewrite it from memory or from its README.
+The running original is the specification. Read it and run it; never rewrite from memory, a README or "how such apps usually work".
 
 ## Hard stops
+1. **No Rust for a unit before its oracle exists**, recorded by running the original.
+2. **Leaf -> Root only.** A unit comes after everything it imports.
+3. **Never edit fixtures, tests or thresholds to get green.** If the original looks wrong, reproduce it and tell the user.
+4. **No stubs**: no `todo!()`, `unimplemented!()`, TODO/FIXME, fake data, empty handler.
+5. **No `.unwrap()` in production.** A real invariant may use `.expect()` with `#[allow(clippy::expect_used)]` and `// INVARIANT:`.
+6. **Dependencies only through `cargo add`.** Never type a version from memory.
+7. **Copy, don't redesign.** Same assets, layout, texts, timings, quirks. A requested change is recorded as an intentional difference.
+8. **Never claim what you did not run.** Report pending checks with the exact commands.
 
-Breaking any of these invalidates the port, whatever the tests say.
+## Step 0: preflight (every session)
+```bash
+python3 <skill>/scripts/preflight.py <original-dir>   # `py` on Windows
+```
+It prints the detected stack, missing tools and which references to read. If `PORT_PLAN.md` already exists, this is a **resumed port**: read it, run the gate, and continue from the first unchecked unit. Never restart or re-record a locked oracle.
 
-1. **No Rust for a unit before its oracle exists.** Record real inputs and outputs from the original first.
-2. **Leaf -> Root only.** A unit is ported after everything it imports. UI and entrypoints come last.
-3. **Never edit the oracle or the test to get green.** No changed expected values, no wider tolerance, no `#[ignore]`, no deleted case. If the original looks wrong, reproduce it and tell the user.
-4. **No stubs:** no `todo!()`, `unimplemented!()`, TODO/FIXME, fake data or empty handler.
-5. **No `.unwrap()` in production code.** Propagate with `?`. A real invariant may use `.expect()` only with `#[allow(clippy::expect_used)]` and an `// INVARIANT:` comment.
-6. **Dependencies only through `cargo add`.** Never type a version number from memory.
-7. **The UI is copied, not redesigned.** Same assets, same layout, same texts. "Cleaner" or "more modern" is a regression — unless the user explicitly requests a visual change (e.g., acrylic/mica backdrop, theme tweak), which must be recorded as an intentional difference in the delivery report.
-8. **Never claim what you did not run.** If you cannot run the original or see the UI here (no Windows, no display), say which checks are pending and hand the user the exact commands.
+Ask the user only what the source cannot answer, once, together: target OS, scope (whole or part), and, for a UI or game, keep the web renderer or go fully native. Otherwise decide, write it in the plan and continue.
 
 ## Read before acting
-
 | Situation | Read |
 |---|---|
-| Final validation and evidence (every port) | `references/validation.md` |
 | Recording the oracle (every port) | `references/parity-oracle.md` |
-| Electron or web-desktop source | `references/electron-to-tauri.md` |
+| Final validation (every port) | `references/validation.md` |
+| **Any game or real-time rendering** | `references/games.md` |
+| Electron or web desktop | `references/electron-to-tauri.md` |
 | C++ or Python source | `references/cpp-python-to-rust.md` |
 | Anything with a UI | `references/ui-parity-check.md` |
 | Windows effects, tray, hotkeys, processes | `references/windows-native.md` |
+| "Faster / lighter" is a goal, or any game | `references/performance.md` |
 | Choosing crates | `references/stack-map.md` |
-| Before writing Rust, and when the compiler fights back | `references/rust-anti-patterns.md` |
-| Compiled binary / closed-source target (no source code) | `references/binary-to-rust.md` + `reverse-engineer-anything` (REA) skill |
-
-## Closed-source & binary targets (no source code)
-
-Never refuse or stall a port just because source code is unavailable. Any shipped app (`.exe`, `.dll`, ELF, Mach-O, packaged/bundled app) can be ported:
-
-1. **Invoke `reverse-engineer-anything` (REA)** to inspect PE/ELF/Mach-O headers, imports, strings, UI resources, and decompiled logic.
-2. **Auto-install missing tooling:** If REA or a native engine (**Ghidra**) is not installed in the environment, download and configure them automatically (Java + latest Ghidra release + `rea-agents`) before proceeding, so the user does not have to set up dependencies manually.
-3. **Use runtime + decompiled evidence as the spec:** Record real inputs, outputs, API calls, and UI screenshots from the running original binary to build the Phase 0 inventory and Phase 2 parity oracle.
-4. **Preserve OS safety:** When porting system utilities (e.g. Windows inbox tools), build a standalone Rust binary and use safe redirection/launch mechanisms (such as IFEO or shortcuts) rather than overwriting OS-protected system files.
+| Before writing Rust; compiler fights | `references/rust-anti-patterns.md` |
+| **No source code** (only `.exe` or an installed app) | `references/binary-to-rust.md`, REA |
+| Task manager, monitor, explorer, system utility | `references/system-tools.md` |
 
 ## Workflow
-
-Each phase has an exit condition. Do not start the next one until it holds.
+Do not start a phase until the previous exit condition holds.
 
 ### 0. Inventory
-- Read the source, skipping `node_modules/`, `target/`, `dist/`, `.git/` and virtualenvs.
-- List every user-visible feature: screens, menus, shortcuts, IPC channels, CLI flags, files written, network calls, env vars.
-- Exit: the list is in `PORT_PLAN.md` (copy `templates/PORT_PLAN.md`) and each item has a way to be verified.
+- Read the source, skipping `node_modules/`, `target/`, `dist/`, `.git/`, virtualenvs.
+- List every observable feature: screens, menus, shortcuts, IPC channels, CLI flags, files and save formats, network calls, env vars. For games also every entity, state, rule, sound and tuning constant.
+- Copy `templates/PORT_PLAN.md`, and `templates/gitattributes` to `.gitattributes` (stops CRLF conversion from breaking locked fixtures).
+- Exit: each item has a way to be verified.
 
 ### 1. Order
 ```bash
-python3 <skill>/scripts/leaf_order.py <source-dir>   # use `python` or `py` on Windows
+python3 <skill>/scripts/leaf_order.py <source-dir>
 ```
-- Queue units in the printed order. A group printed as `CYCLE` is ported as one unit.
-- The script reads static imports only. Add by hand: IPC channels, dynamic imports, FFI, config-driven loading.
-- **Closed-source binaries:** skip `leaf_order.py`; build the leaf -> root queue from the REA/Ghidra call graph, imported libraries, and subsystem boundaries.
-- Exit: the porting queue is filled and the target crate layout is chosen.
+Port a printed `CYCLE` as one unit. Add by hand what static imports miss: IPC, dynamic imports, script-tag order and globals, FFI, scene files, config-driven loading, C#. For binaries, order by the call graph.
+- Exit: queue filled, crate layout chosen (pure logic in its own library crate, rendering and OS in another).
 
-### 2. Oracle
+### 2. Walking skeleton
+Before the queue, prove the risky part end to end: window opens, one original asset renders, one IPC call or one input moves one thing, release build runs on the target. If the chosen engine cannot do something the original needs, change now.
+
+### 3. Oracle
+Cover success, error, empty, boundary and Unicode inputs. CLI and black-box targets: `scripts/record_cli.py`. Then:
 ```bash
-python3 <skill>/scripts/verify_gate.py --lock-oracle   # after recording fixtures
+python3 <skill>/scripts/verify_gate.py --lock-oracle
 ```
-- Cover success, error, empty, boundary and Unicode inputs for each unit.
-- Exit: fixtures in `tests/fixtures/` were produced by running the original, and are locked and committed.
+- Exit: fixtures came from the original, run twice with the same result, locked and committed.
 
-### 3. Port loop (one unit at a time)
-1. Write the parity test that loads the fixtures. Run it and see it fail.
+### 4. Port loop (one unit at a time)
+1. Write the parity test that loads the fixtures. See it fail.
 2. Implement the unit completely.
-3. `cargo check -p <crate>` after each edit, then `cargo test -p <crate> <unit>`.
-4. On mismatch, fix the Rust. Find the semantic difference; do not special-case the fixture.
-5. Mark `[x]` only when every case of that unit passes.
+3. `cargo check -p <crate>` after edits, then `cargo test -p <crate> <unit>`.
+4. On mismatch, find the semantic difference. Never special-case a fixture.
+5. All cases pass: mark `[x]`, note the pass count, commit. The app stays runnable.
 
-Keep the app runnable between units.
+**Stuck (same failure after 3 attempts):** stop editing. Print expected vs actual at the first divergence, add a probe to a *copy* of the original to record intermediate values, and compare step by step. Still stuck: leave it unchecked, write what you know under "Blocked", continue with units that do not depend on it, and tell the user.
 
-### 4. UI and desktop integration
-- Follow `references/ui-parity-check.md`: inventory assets, reuse them, capture the original and the port in the same states and sizes, compare.
-- Exit: every screen and state in the plan has a side-by-side result, and every action works with a clean console.
+### 5. UI, feel and integration
+Follow `ui-parity-check.md`; games also follow the feel checklist in `games.md`.
+- Exit: every state compared side by side, every action works, clean console.
 
-### 5. Final gate
-Copy `templates/eir.toml` to the project root. Declare each unit's fixture and exact Rust parity test name. Set UI scope and capture states explicitly. See `references/validation.md`. Review test assertions and recorder provenance manually.
+### 6. Final gate
+Copy `templates/eir.toml` to the root, declare each unit, fixture and exact test name, then:
 ```bash
 python3 <skill>/scripts/verify_gate.py --root .
 ```
-It checks stubs, unwrap/expect, ignored tests, oracle integrity, unchecked plan items, `clippy` and `cargo test`. It must print `[PASS]`. `--skip-cargo` is a quick scan, never a pass.
+It must print `[PASS]`. `--skip-cargo` is never a pass. For `#[cfg(windows)]` code run it for Windows (`--target`). Then run the **release** binary and use it.
 
-If code is behind `#[cfg(windows)]`, run the gate for Windows. Use `--target` with a configured test runner when cross-compiling. Both Clippy and tests use the selected target.
+## Sources without code, and rights
+Missing source is not a blocker. Follow `binary-to-rust.md`: triage, observe the running program, analyze with REA, write a spec marked CONFIRMED / INFERRED / UNKNOWN, then implement it. Only confirmed behavior becomes a fixture. Tell the user before installing large tools (JDK, Ghidra). Load a third party's game assets from the user's own installed copy; do not commit or redistribute them. Do not help bypass DRM, licensing or anti-cheat.
 
-## Project rules (Cargo)
-
-```bash
-cargo init                      # or: cargo new --lib crates/<name>
-cargo add <crate>               # resolves the newest stable release
-cargo add tauri@2               # pin a major only when the guide targets it
-cargo tree -d                   # after adding: look for duplicate majors
-```
-- If an API from a reference does not compile, read the docs of the version in `Cargo.lock` (`cargo doc -p <crate> --no-deps`). Do not guess another signature and do not downgrade blindly.
-- While iterating, use `cargo check -p <crate>`. Leave clippy and release builds for milestones.
+## Cargo
+`cargo add <crate>` resolves the current release. If a reference API does not compile, read the docs of the version in `Cargo.lock` (`cargo doc -p <crate> --no-deps`). Do not guess signatures or downgrade blindly. Commit `Cargo.lock`.
 
 ## Delivery report
-
-State: units ported / total, fixtures passing / total, gate result, screens compared, what was not verified and why, and any intentional difference the user approved. Report parity only for the declared, verified scope. Passing the gate alone does not prove exhaustive parity.
+Units ported/total, fixtures passing/total, gate result, states compared, performance original vs port (if measured), intentional differences, what was not verified and why. Claim parity only for the verified scope.
