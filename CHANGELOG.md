@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.1.0
+
+- Rewrite `binary-to-rust.md`: triage by binary kind, correct REA setup and limits, black-box first, evidence levels, publishing rights.
+- Add `system-tools.md` for live system utilities.
+- `preflight.py` tells native, .NET, Go and PyInstaller executables apart.
+- New English README.
+
+## 3.0.0
+
+- Add game porting (`games.md`): engine choice, fixed timestep, reproducible random, replay oracle, feel checklist.
+- Add `performance.md`, `preflight.py`, `record_cli.py` and a `.gitattributes` template.
+- Add session resume, walking skeleton and stuck-loop protocol to the workflow.
+- Gate: reject `assert!(true)`, `panic!("not implemented")`, empty or unreferenced fixtures; optional UI tolerance with a written reason.
+- `leaf_order.py`: tsconfig path aliases, Lua and GDScript.
+- Tell the user before installing reverse-engineering tools; add rights limits.
+
 ## 2.3.0
 
 - Add `references/binary-to-rust.md` guide for porting closed-source compiled binaries to Rust.
