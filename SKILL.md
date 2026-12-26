@@ -1,10 +1,10 @@
 ---
 name: everything-in-rust
-description: Rewrite, port, or rebuild existing software (Electron, JS/TS, Python, C++) as native Rust with 100% behavioral and visual parity. Use whenever the user asks to port, rewrite, migrate, convert or "make it in Rust", including partial ports of one module, moving an Electron app to Tauri, or making an app lighter or faster by replacing its runtime with Rust, even if the word "parity" never appears.
+description: Rewrite, port, or rebuild existing software (Electron, JS/TS, Python, C++, or compiled closed-source binaries like .exe) as native Rust with 100% behavioral and visual parity. Use whenever the user asks to port, rewrite, migrate, convert or "make it in Rust", including partial ports of one module, moving an Electron app to Tauri, porting a native binary without source code, or making an app lighter or faster by replacing its runtime with Rust, even if the word "parity" never appears.
 license: MIT
 metadata:
   author: y4eq
-  version: "2.1.0"
+  version: "2.2.0"
 ---
 
 # Everything in Rust (EIR): parity-driven porting
@@ -36,6 +36,16 @@ Breaking any of these invalidates the port, whatever the tests say.
 | Windows effects, tray, hotkeys, processes | `references/windows-native.md` |
 | Choosing crates | `references/stack-map.md` |
 | Before writing Rust, and when the compiler fights back | `references/rust-anti-patterns.md` |
+| Compiled binary / closed-source target (no source code) | `reverse-engineer-anything` (REA) skill |
+
+## Closed-source & binary targets (no source code)
+
+Never refuse or stall a port just because source code is unavailable. Any shipped app (`.exe`, `.dll`, ELF, Mach-O, packaged/bundled app) can be ported:
+
+1. **Invoke `reverse-engineer-anything` (REA)** to inspect PE/ELF/Mach-O headers, imports, strings, UI resources, and decompiled logic.
+2. **Auto-install missing tooling:** If REA or a native engine (**Ghidra**) is not installed in the environment, download and configure them automatically (Java + latest Ghidra release + `rea-agents`) before proceeding, so the user does not have to set up dependencies manually.
+3. **Use runtime + decompiled evidence as the spec:** Record real inputs, outputs, API calls, and UI screenshots from the running original binary to build the Phase 0 inventory and Phase 2 parity oracle.
+4. **Preserve OS safety:** When porting system utilities (e.g. Windows inbox tools), build a standalone Rust binary and use safe redirection/launch mechanisms (such as IFEO or shortcuts) rather than overwriting OS-protected system files.
 
 ## Workflow
 
